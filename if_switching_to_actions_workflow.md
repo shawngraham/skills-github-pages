@@ -1,3 +1,4 @@
+{% raw %}
 When you switch to a GitHub Actions workflow in order to use custom plugins (or Jekyll 4+), you leave GitHub Pages' managed environment behind—meaning **none of GitHub Pages' built-in or pre-installed plugins are loaded automatically anymore.
 
 However, there is an important distinction in how GitHub Actions sets this up:
@@ -79,3 +80,5 @@ If you keep `jekyll-github-metadata` (or use a theme that depends on it), GitHub
 
 ### Summary Rule of Thumb
 Switching to a custom `bundle exec jekyll build` workflow gives you complete control—which means **nothing is magic anymore**. You don't have to reload *all* of GitHub Pages' built-in plugins, only the specific ones your site or theme actually uses, by adding them to your `Gemfile` (and `_config.yml`).
+
+{% endraw %}
