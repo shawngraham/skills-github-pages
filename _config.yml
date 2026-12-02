@@ -1,8 +1,9 @@
----
 plugins:
   - jekyll-default-layout
 theme: minima
 author: SMG
 title: "What? Yes: What"
 description: just trying to get this to work
----
+exclude:
+  - if_switching_to_actions_workflow.md
+  - some_bumf_about_collections.md
