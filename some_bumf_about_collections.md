@@ -1,3 +1,5 @@
+{% raw %}
+
 To understand the difference between a **folder-based collection** and **metadata-tagged files**, it helps to first understand how Jekyll divides the world at build time.
 
 Jekyll sorts every text file with YAML front matter (`---`) into one of three buckets:
@@ -236,3 +238,6 @@ This document compiles all methodological and provenance notes for the project.
    Because `output: false` tells Jekyll *not* to generate individual HTML files for the items in `_my-paradata/`, `note.url` won’t lead to a real page. Use `#{{ note.title | slugify }}` anchor links on the master page instead (or switch to `output: true` if they want both the master page and individual standalone note URLs).
 3. **Hyphen vs. underscore in the collection name:**
    In Liquid, `site["my-paradata"]` is safer than `site.my-paradata` because some Liquid filters/parsers can misread `-` as subtraction. If the student hasn’t named the folder yet, naming it `_paradata` or `_my_paradata` lets them write the cleaner `site.paradata` or `site.my_paradata` everywhere.
+
+
+{% endraw %}
