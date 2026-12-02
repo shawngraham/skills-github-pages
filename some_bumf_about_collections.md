@@ -115,3 +115,124 @@ If the student puts those files inside `_posts/` and adds `category: paradata` i
 * **Choose Option A (Folder-based Collection `_my-paradata/`)** if paradata is a **centralized corpus of documentation** (e.g., 10–50 methodological notes, process logs, or equipment profiles). It gives them clean URLs without dates, automatic `defaults:` layouts, and the option to use `output: false` if they want all paradata combined onto one master page.
 * **Choose Option B1 (Metadata field on Pages)** if paradata should stay **co-located with the artifacts it describes**—for example, `models/temple/paradata.md` and `models/pottery/paradata.md` living inside separate model folders. A collection can't be scattered across unrelated project folders, whereas Pages with `doc_type: paradata` can live right next to their respective datasets and still be gathered into a site-wide "All Paradata" index via `where`.
 * **Choose Option B2 (`_posts/` + `category: paradata`)** only if the paradata is literally a **chronological research diary/lab log** where publication dates and RSS feeds make sense.
+
+# Making a main page for a collection
+
+The student creates one ordinary Markdown page (for example `main_paradata_doc.md` at the root of the repo) and uses a **Liquid `for` loop** to pull in every file from `_my-paradata/`.
+
+The nice part is that they **don’t have to write the whole page in HTML**:
+* They can do it with **pure Markdown + Liquid** (zero HTML required).
+* Or they can sprinkle in **a few simple HTML tags** (like `<article>`, `<section>`, or `<details>`) if they want richer layout, jump links, or collapsible notes.
+
+Here is what the complete setup looks like end-to-end.
+
+---
+
+### 1. The Setup: `_config.yml` and an Individual Note
+
+**`_config.yml`**:
+```yaml
+collections:
+  my-paradata:
+    output: false     # Combines everything onto the master page; no separate URLs created
+    sort_by: order    # Optional: sort notes by an `order:` number in front matter
+```
+
+**`_my-paradata/scanning-protocol.md`** (the student just writes normal Markdown):
+```markdown
+---
+title: "3D Scanning & Lighting Setup"
+author: "Alex Chen"
+date: 2026-11-15
+order: 1
+---
+
+We photographed the artifact under diffuse LED panels at 45-degree angles.
+
+### Equipment Used
+* Camera: Sony A7R IV
+* Turntable increment: 15 degrees
+```
+*(Teaching tip: Have students start subheadings inside individual notes at `###`, because the master page will likely render each note’s title as `##`.)*
+
+---
+
+### 2. Main Page Option 1: Pure Markdown + Liquid (Simplest)
+
+If the student just wants one clean, readable long-form document, **`main_paradata_doc.md`** requires **no HTML at all**:
+
+```markdown
+---
+layout: default
+title: "Project Paradata"
+permalink: /paradata/    # Gives a clean URL instead of /main_paradata_doc.html
+---
+
+This document compiles all methodological and provenance notes for the project.
+
+{% for note in site["my-paradata"] %}
+
+---
+
+## {{ note.title }}
+
+*Recorded by {{ note.author | default: "Project Team" }} — {{ note.date | date: "%B %-d, %Y" }}*
+
+{{ note.content | markdownify }}
+
+{% endfor %}
+```
+
+#### Why `| markdownify` is important here:
+When a collection has `output: false`, Jekyll doesn’t always pre-convert each note’s Markdown into HTML before the master page reads `note.content`. Adding `| markdownify` guarantees that bold text, lists, and `###` headings inside each note render properly instead of appearing as raw `#` and `*` symbols.
+
+---
+
+### 3. Main Page Option 2: Adding a Little HTML (TOC + Collapsible Sections)
+
+Because Jekyll lets you freely mix Markdown, Liquid, and HTML inside a `.md` file, the student can add a **Table of Contents** at the top with jump links, plus `<article>` or `<details>` tags for structure:
+
+```markdown
+---
+layout: default
+title: "Project Paradata"
+permalink: /paradata/
+---
+
+This document compiles all methodological and provenance notes for the project.
+
+## Contents
+{% for note in site["my-paradata"] %}
+* [{{ note.title }}](#{{ note.title | slugify }})
+{% endfor %}
+
+<hr>
+
+{% for note in site["my-paradata"] %}
+<article id="{{ note.title | slugify }}" class="paradata-entry">
+  <h2>{{ note.title }}</h2>
+  <p class="paradata-meta">
+    <strong>Author:</strong> {{ note.author | default: "Project Team" }}
+    {% if note.date %} | <strong>Date:</strong> {{ note.date | date: "%Y-%m-%d" }}{% endif %}
+  </p>
+
+  <details open>
+    <summary>Read methodological note</summary>
+    {{ note.content | markdownify }}
+  </details>
+</article>
+{% endfor %}
+```
+
+*(Note: If the student ever moves to a dedicated layout in `_layouts/paradata-master.html`, they can put this exact Liquid/HTML loop in the layout instead so `main_paradata_doc.md` stays just prose!)*
+
+---
+
+### Three Common Gotchas to Watch Out For
+
+1. **Do NOT indent HTML by 4+ spaces inside a `.md` file:**
+   Kramdown (Jekyll’s Markdown parser) treats any line indented by 4 spaces or a tab as a **code block**. In the Option 2 example above, notice `<article>` starts at column 0 and `<h2>` is only indented by 2 spaces—if a student indents nested HTML by 4+ spaces inside `.md`, it will print raw HTML tags on the webpage.
+2. **Don’t link to `{{ note.url }}` when `output: false`:**
+   Because `output: false` tells Jekyll *not* to generate individual HTML files for the items in `_my-paradata/`, `note.url` won’t lead to a real page. Use `#{{ note.title | slugify }}` anchor links on the master page instead (or switch to `output: true` if they want both the master page and individual standalone note URLs).
+3. **Hyphen vs. underscore in the collection name:**
+   In Liquid, `site["my-paradata"]` is safer than `site.my-paradata` because some Liquid filters/parsers can misread `-` as subtraction. If the student hasn’t named the folder yet, naming it `_paradata` or `_my_paradata` lets them write the cleaner `site.paradata` or `site.my_paradata` everywhere.
