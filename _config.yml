@@ -1,4 +1,6 @@
-theme: minimal
-title: shawngraham's personal blog
-description: This is where I share cool stuff about my life
-author: shawngraham
+plugins:
+  - jekyll-default-layout
+theme: minima
+author: SMG
+title: "What? Yes: What"
+description: just trying to get this to work
